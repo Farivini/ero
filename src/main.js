@@ -16,6 +16,7 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const room = new Room($('#bg3d'));
 
 const RS = room.state;
+if (reduced) room.curtain.breeze = 0;
 const meterFill = $('#meter-fill');
 const meterNum = $('#meter-num');
 const meter = $('.luz-meter');
@@ -54,7 +55,7 @@ function syncLuzUi() {
   const interactive = (t) => t.closest('button, a, input, label, .topbar, .tryon, .fabric-list, .drape, .pregas-3d');
   const castFrom = (e) => room.castRay(e.clientX, e.clientY);
   window.addEventListener('pointermove', (e) => {
-    if (!room.active) return;
+    if (!room.active || reduced) return;
     if (dragging) {
       const local = room.dragPoint(e.clientX, e.clientY);
       if (local) {
@@ -109,6 +110,7 @@ function syncLuzUi() {
   // scroll = vento
   let lastY = scrollY, lastT = performance.now();
   window.addEventListener('scroll', () => {
+    if (reduced) return;
     const now = performance.now();
     const v = (scrollY - lastY) / Math.max(16, now - lastT); // px/ms
     lastY = scrollY;

@@ -178,7 +178,7 @@ export class ClothPair extends THREE.Group {
           restH = this.header(p, i, h);
           const k = (j * this.C + i) * 3;
           p.pos[k] = p.prev[k] = h[0];
-          p.pos[k + 1] = p.prev[k + 1] = -j * p.restV;
+          p.pos[k + 1] = p.prev[k + 1] = h[1] - j * p.restV;
           p.pos[k + 2] = p.prev[k + 2] = h[2] * (1 + (j / this.R) * 0.15);
         }
       p.setRest(restH);
