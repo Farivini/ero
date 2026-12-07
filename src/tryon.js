@@ -1,5 +1,5 @@
 import { animate, stagger, createTimeline, utils } from 'animejs';
-import { Curtain } from './curtain.js';
+import { ClothView } from './three/clothview.js';
 import { FABRICS, PLEATS, byId, fabricTexture } from './fabrics.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -46,7 +46,15 @@ function init() {
   els.host.style.height = `${CH}px`;
   els.curtainEl.style.width = `${CW}px`;
   els.curtainEl.style.height = `${CH}px`;
-  curtain = new Curtain(els.curtainEl, { fabric: byId(state.fabricId), pleats: 14, style: state.pleat, breeze: true });
+  const view = new ClothView(els.curtainEl, { fabric: byId(state.fabricId), size: [CW, CH] });
+  const pair = view.curtain;
+  curtain = {
+    get open() { return pair.open; },
+    set open(v) { pair.open = v; },
+    setFabric: (f) => pair.fabric !== f && pair.setFabric(f),
+    setStyle: (p) => (pair.pleat = p),
+    animateTo: (v, { duration = 1200, ease = 'inOutQuart' } = {}) => animate(pair, { open: v, duration, ease }),
+  };
   curtain.open = 0;
 
   // tecidos
