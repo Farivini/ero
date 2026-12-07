@@ -86,7 +86,7 @@ function syncLuzUi() {
   const cloth = room.curtain;
   let lastHit = null;
   let dragging = false;
-  const interactive = (t) => t.closest('button, a, input, label, .topbar, .tryon, .fabric-list, .drape, .pregas-3d');
+  const interactive = (t) => t.closest('button, a, input, label, .topbar, .tryon, .fabric-list, .drape, .pregas-3d, .scene-tecidos, .scene-pregas');
   const castFrom = (e) => room.castRay(e.clientX, e.clientY);
   window.addEventListener('pointermove', (e) => {
     if (!room.active) return;
@@ -263,7 +263,16 @@ const whenNear = (el, fn) => {
   }, { rootMargin: '900px 0px' });
   io.observe(el);
 };
-whenNear($('#drape'), () => (drape = new Drape($('#drape'), { fabric: current, mode: 'swatch' })));
+whenNear($('#drape'), () => {
+  drape = new Drape($('#drape'), { fabric: current, mode: 'swatch', events: $('#tecidos'), slot: $('#drape-slot'), reduced, closed: false });
+  // a cortina corre no trilho e se fecha quando a seção chega
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    drape.drawIn();
+  }, { threshold: 0.35 });
+  io.observe($('#drape-slot'));
+});
 const list = $('#fabric-list');
 const lightLabel = (f) => (f.opacity >= 0.99 ? 'Escuro total' : f.opacity > 0.9 ? 'Pouca luz' : f.opacity > 0.6 ? 'Luz filtrada' : 'Translúcido');
 FABRICS.forEach((f) => {
@@ -307,11 +316,13 @@ animate('#fabric-list li', {
   ease: 'outExpo',
   autoplay: onScroll({ target: '#fabric-list', enter: '85% start' }),
 });
-animate('.drape', {
-  clipPath: ['inset(12% 12% 12% 12% round 6px)', 'inset(0% 0% 0% 0% round 6px)'],
-  duration: 1600,
+animate('#drape-info > div, #drape-cta', {
+  opacity: [0, 1],
+  translateY: [16, 0],
+  delay: stagger(90),
+  duration: 1100,
   ease: 'outExpo',
-  autoplay: onScroll({ target: '.drape', enter: '85% start' }),
+  autoplay: onScroll({ target: '.vitrine-foot', enter: '95% start' }),
 });
 
 /* ============================================================
@@ -340,7 +351,7 @@ const names = {
 };
 let pregaIdx = 0;
 let pregas3d = null;
-whenNear($('#pregas-3d'), () => (pregas3d = new Drape($('#pregas-3d'), { fabric: byId('linho-oliva'), mode: 'pleats', pleat: order[pregaIdx] })));
+whenNear($('#pregas'), () => (pregas3d = new Drape($('#pregas-3d'), { fabric: byId('linho-oliva'), mode: 'pleats', pleat: order[pregaIdx], events: $('#pregas'), slot: $('#pregas-slot'), reduced })));
 const pregaState = { p: 0 };
 animate(createDrawable('#rail'), { draw: ['0 0', '0 1'], duration: 1400, ease: 'inOutQuart', autoplay: onScroll({ target: '#pregas', enter: '60% start' }) });
 animate(pleatPath, { opacity: [0, 1], duration: 1200, autoplay: onScroll({ target: '#pregas', enter: '50% start' }) });
@@ -350,6 +361,7 @@ animate(pregaState, {
   autoplay: onScroll({ target: '#pregas', enter: 'start start', leave: 'end end', sync: 0.3 }),
   onUpdate: () => {
     const p = pregaState.p;
+    if (pregas3d) pregas3d.progress = p / 2;
     const seg = Math.min(1, Math.floor(p));
     const t = easeInOut(clamp01((p - seg - 0.25) / 0.5));
     const a = pts[order[seg]], b = pts[order[seg + 1]];
@@ -451,7 +463,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
   const sw = cursor.querySelector('.cursor-swatch');
   const label = cursor.querySelector('.cursor-label');
   document.addEventListener('pointerover', (e) => {
-    const d = e.target.closest('.drape');
+    const d = e.target.closest('.drape-slot, .pregas-slot');
     const b = e.target.closest('button, a, label');
     if (d) {
       sw.style.backgroundImage = `url(${fabricTexture(current, 256)})`;

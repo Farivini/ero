@@ -542,3 +542,57 @@ html.lenis, html.lenis body { height: auto; }
 
 .luz-meter, .topbar { transition: opacity 1.2s var(--ease), transform .7s var(--ease), background .5s, color .4s; }
 body.intro .topbar, body.intro .luz-meter { opacity: 0; pointer-events: none; }
+
+/* ---------- rodada 4: tecidos e pregas sem moldura ---------- */
+.scene-tecidos {
+  position: relative; isolation: isolate; overflow: hidden; min-height: 100vh;
+  padding: 9vh clamp(1.2rem, 5vw, 4.5rem) 6vh;
+  background:
+    radial-gradient(ellipse 48% 60% at 64% 38%, rgba(255,247,232,.75), rgba(255,247,232,0) 70%),
+    linear-gradient(to bottom, var(--linen) 0%, var(--linen-2) 22%, var(--linen-2) 80%, var(--linen) 100%);
+}
+.scene-tecidos .drape, .scene-pregas .pregas-3d {
+  position: absolute; inset: 0; height: auto; margin: 0; z-index: 0;
+  border-radius: 0; box-shadow: none; background: none; overflow: visible;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 93%, transparent 100%);
+  pointer-events: none;
+}
+.scene-tecidos .vitrine {
+  position: relative; z-index: 1; pointer-events: none;
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.6fr);
+  grid-template-areas: 'copy slot' 'foot slot'; grid-template-rows: auto 1fr;
+  column-gap: clamp(1.5rem, 4vw, 4rem); align-items: start; min-height: 85vh;
+}
+.vitrine-copy { grid-area: copy; padding-top: 9vh; }
+.vitrine-copy .section-head { margin-bottom: 2.4rem; }
+.vitrine-copy .split-title { font-size: clamp(2.2rem, 4.2vw, 4rem); }
+.vitrine-foot { grid-area: foot; align-self: end; padding-bottom: 2vh; }
+.drape-slot { grid-area: slot; height: 85vh; margin-right: calc(-1 * clamp(1.2rem, 5vw, 4.5rem)); pointer-events: auto; cursor: grab; }
+.scene-tecidos .fabric-list, .scene-tecidos .vitrine-foot > * { pointer-events: auto; }
+.scene-tecidos .drape-info { grid-template-columns: minmax(0,1fr); gap: .7rem; margin-top: 0; }
+.scene-tecidos .drape-cta { position: static; margin-top: 1.4rem; }
+
+.scene-pregas { background: linear-gradient(to bottom, var(--linen) 0%, #efe8dc 50%, var(--linen) 100%); }
+.scene-pregas .sticky { isolation: isolate; }
+.scene-pregas .sticky::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 46% 58% at 66% 42%, rgba(255,247,232,.8), rgba(255,247,232,0) 70%); }
+.scene-pregas .pregas-inner { position: relative; z-index: 1; pointer-events: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+.pregas-slot { height: 84vh; margin-right: calc(-1 * clamp(1.2rem, 5vw, 4.5rem)); pointer-events: auto; cursor: grab; }
+.pregas-legend { margin-top: 2.6rem; max-width: 300px; }
+.pregas-legend .pregas-svg .rail { stroke-width: 6; }
+.pregas-legend .pregas-svg .pleat-line { stroke-width: 5; }
+
+@media (max-width: 860px) {
+  .scene-tecidos { padding: 10vh 1.2rem 6vh; }
+  .scene-tecidos .vitrine { grid-template-columns: minmax(0,1fr); grid-template-areas: 'copy' 'slot' 'foot'; grid-template-rows: auto auto auto; min-height: 0; }
+  .vitrine-copy { padding-top: 0; }
+  .vitrine-copy .section-head { margin-bottom: 1.4rem; }
+  .drape-slot { height: 64vh; margin: 1rem -1.2rem 0; }
+  .vitrine-foot { padding-bottom: 0; }
+  .scene-tecidos .drape-cta { width: 100%; }
+  .scene-pregas .pregas-inner { grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr; align-content: stretch; gap: 0; padding-top: 12vh; }
+  .pregas-name { font-size: clamp(2.6rem, 11vw, 3.4rem); }
+  .pregas-steps { margin-top: 1.2rem; }
+  .pregas-legend { display: none; }
+  .pregas-slot { height: auto; min-height: 50vh; margin: 0 -1.2rem; }
+}
