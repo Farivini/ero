@@ -42,7 +42,10 @@ document.addEventListener('click', (e) => {
 const room = new Room($('#bg3d'));
 
 const RS = room.state;
-if (reduced) room.curtain.breeze = 0;
+if (reduced) {
+  room.curtain.breeze = 0;
+  room.breathe = 0;
+}
 const meterFill = $('#meter-fill');
 const meterNum = $('#meter-num');
 const meter = $('.luz-meter');

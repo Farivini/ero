@@ -457,8 +457,9 @@ export class Room extends Stage {
     look.lerp(new THREE.Vector3(0, 1.45, -3), mood);
     // pequena respiração da câmera
     const tt = this.curtain.time;
-    pos.x += Math.sin(tt * 0.21) * 0.025;
-    pos.y += Math.sin(tt * 0.17 + 1) * 0.015;
+    const br = this.breathe ?? 1; // 0 com movimento reduzido
+    pos.x += Math.sin(tt * 0.21) * 0.025 * br;
+    pos.y += Math.sin(tt * 0.17 + 1) * 0.015 * br;
     this.camera.position.copy(pos);
     this.camera.lookAt(look);
     this.camera.fov = (mobile ? 54 : 42) - (1 - intro) * (mobile ? 12 : 10);
