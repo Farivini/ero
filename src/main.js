@@ -55,7 +55,7 @@ function syncLuzUi() {
   const interactive = (t) => t.closest('button, a, input, label, .topbar, .tryon, .fabric-list, .drape, .pregas-3d');
   const castFrom = (e) => room.castRay(e.clientX, e.clientY);
   window.addEventListener('pointermove', (e) => {
-    if (!room.active || reduced) return;
+    if (!room.active) return;
     if (dragging) {
       const local = room.dragPoint(e.clientX, e.clientY);
       if (local) {
@@ -69,7 +69,7 @@ function syncLuzUi() {
       }
       return;
     }
-    if (interactive(e.target)) {
+    if (reduced || interactive(e.target)) {
       lastHit = null;
       document.body.classList.remove('over-cloth');
       return;
@@ -94,7 +94,7 @@ function syncLuzUi() {
         document.body.classList.add('dragging-cloth');
         e.preventDefault();
       }
-    } else {
+    } else if (!reduced) {
       cloth.poke(hit, { x: 0, y: 0, z: -0.035 }, 0.6);
     }
   });
