@@ -333,11 +333,13 @@ function sampleWindow() {
   gr = g.createLinearGradient(0, wy, 0, wy + wh);
   gr.addColorStop(0, '#86a9c6'); gr.addColorStop(0.55, '#cbd8de'); gr.addColorStop(1, '#f2d6b1');
   g.fillStyle = gr; g.fillRect(wx, wy, ww, wh);
+  g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
   // prédios ao longe
   g.fillStyle = 'rgba(120,130,140,.45)';
   [[0, 380, 70], [80, 330, 60], [150, 420, 90], [250, 360, 70], [330, 300, 80], [420, 400, 60]].forEach(([x, y, w]) => g.fillRect(wx + x, wy + y, w, wh - y));
   g.fillStyle = 'rgba(95,115,80,.85)';
   for (let i = 0; i < 14; i++) { g.beginPath(); g.arc(wx + i * 38, wy + wh - 10, 40 + (i % 3) * 14, 0, Math.PI * 2); g.fill(); }
+  g.restore();
   // caixilhos
   g.fillStyle = '#f7f2ea';
   g.fillRect(wx + ww / 2 - 6, wy, 12, wh);

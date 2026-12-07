@@ -95,7 +95,7 @@ function renderLight(o) {
   meter.classList.toggle('lit', amount > 0.55);
   document.body.classList.toggle('room-dark', amount < 0.45);
 
-  const ci = o < 0.12 ? -1 : o < 0.45 ? 0 : o < 0.8 ? 1 : 2;
+  const ci = o < 0.04 ? -1 : amount < 0.22 ? 0 : amount < 0.72 ? 1 : 2;
   if (ci !== capIndex) {
     const prev = caps[capIndex];
     capIndex = ci;
@@ -132,21 +132,19 @@ function runIntro() {
   utils.set(logo.chars, { opacity: 0, translateY: '40%' });
   utils.set('.intro-sub', { opacity: 0 });
   const tl = createTimeline({ defaults: { ease: 'outExpo' } });
-  tl.add(logo.chars, { opacity: [0, 1], translateY: ['40%', '0%'], filter: ['blur(12px)', 'blur(0px)'], duration: 1400, delay: stagger(110) }, 300)
-    .add('.intro-sub', { opacity: [0, 0.85], letterSpacing: ['0.8em', '0.4em'], duration: 1600 }, '<<+=350')
-    .add('.intro-mark', { opacity: 0, translateY: -30, filter: 'blur(8px)', duration: 900, ease: 'inQuad' }, '+=650')
-    .call(() => introCurtain.animateTo(1, { duration: 2300, ease: 'inOutQuart' }), '<<+=200')
-    .add('.intro-curtain .curtain-panel.left', { translateX: '-105%', duration: 1500, ease: 'inOutQuart' }, '<<+=1700')
-    .add('.intro-curtain .curtain-panel.right', { translateX: '105%', duration: 1500, ease: 'inOutQuart' }, '<<')
-    .add('#room', { scale: [1.12, 1], duration: 3600, ease: 'outQuart' }, '<<-=2100')
-    .call(() => {
-      revealHero();
-    }, '<<+=1200')
+  tl.add(logo.chars, { opacity: [0, 1], translateY: ['40%', '0%'], filter: ['blur(12px)', 'blur(0px)'], duration: 1100, delay: stagger(90) }, 150)
+    .add('.intro-sub', { opacity: [0, 0.85], letterSpacing: ['0.8em', '0.4em'], duration: 1300 }, 550)
+    .add('.intro-mark', { opacity: 0, translateY: -30, filter: 'blur(8px)', duration: 650, ease: 'inQuad' }, 1900)
+    .call(() => introCurtain.animateTo(1, { duration: 1900, ease: 'inOutQuart' }), 2050)
+    .add('#room', { scale: [1.12, 1], duration: 3000, ease: 'outQuart' }, 2050)
+    .add('.intro-curtain .curtain-panel.left', { translateX: '-105%', duration: 1200, ease: 'inOutQuart' }, 3200)
+    .add('.intro-curtain .curtain-panel.right', { translateX: '105%', duration: 1200, ease: 'inOutQuart' }, 3200)
+    .call(() => revealHero(), 3500)
     .call(() => {
       intro.classList.add('done');
       introCurtain.destroy();
       document.body.classList.remove('locked');
-    }, '+=600');
+    }, 4500);
   return tl;
 }
 

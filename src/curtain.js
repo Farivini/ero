@@ -1,7 +1,7 @@
 import { animate, stagger } from 'animejs';
 import { fabricTexture } from './fabrics.js';
 
-const GATHER = 0.13; // quanto do painel sobra quando a cortina está toda aberta
+const GATHER = 0.2; // quanto do painel sobra quando a cortina está toda aberta
 
 /**
  * Cortina de duas folhas feita de faixas (pregas). Cada prega tem o seu próprio
@@ -104,7 +104,7 @@ export class Curtain {
         const squeeze = 1 - st.o * (1 - GATHER);
         const s = this.strips[pi][i];
         const width = w * squeeze;
-        s.style.width = `${w * 1.18}px`;
+        s.style.width = `${w * (i === this.count - 1 ? 1.9 : 1.18)}px`;
         s.style.transform = `translate3d(${x}px,0,0) scaleX(${(squeeze * 1.0).toFixed(4)}) skewX(${st.sway.toFixed(3)}deg)`;
         s.style.setProperty('--d', (0.32 + st.o * 0.55).toFixed(3));
         s.style.backgroundPosition = `${-i * w}px 0`;
@@ -127,7 +127,7 @@ export class Curtain {
       this.states.forEach((arr, pi) =>
         arr.forEach((st, i) => {
           const free = 1 - st.o;
-          st.sway = Math.sin(t * 1.3 + i * 0.55 + pi * 2) * 0.55 * free * (i / this.count);
+          st.sway = Math.sin(t * 1.3 + i * 0.55 + pi * 2) * 0.4 * free * (i / this.count);
         }),
       );
       if (!document.hidden && this.root.offsetParent && this._visible !== false) this.render();
