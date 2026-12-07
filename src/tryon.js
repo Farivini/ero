@@ -117,15 +117,24 @@ function init() {
   document.addEventListener('keydown', (e) => e.key === 'Escape' && !els.root.hidden && closeTryOn());
 }
 
-export function openTryOn({ fabricId } = {}) {
+export function openTryOn({ fabricId, from } = {}) {
   init();
   if (fabricId) state.fabricId = fabricId;
   curtain.setFabric(byId(state.fabricId));
   syncChips();
   els.root.hidden = false;
   document.body.classList.add('locked');
+  window.dispatchEvent(new Event('tryon:open'));
   if (location.hash !== '#provador') history.replaceState(null, '', '#provador');
-  animate(els.root, { opacity: [0, 1], duration: 500, ease: 'outQuad' });
+  // abre em círculo a partir do botão tocado
+  const x = from?.clientX ?? innerWidth / 2, y = from?.clientY ?? innerHeight / 2;
+  animate(els.root, {
+    opacity: [0, 1],
+    clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)`],
+    duration: 1000,
+    ease: 'inOutQuart',
+    onComplete: () => (els.root.style.clipPath = 'none'),
+  });
   animate('.tryon-empty > *', { opacity: [0, 1], translateY: [24, 0], delay: stagger(80, { start: 150 }), duration: 900, ease: 'outExpo' });
   if (els.img.src) goto(state.step === 1 ? 3 : state.step);
 }
@@ -138,6 +147,7 @@ function closeTryOn() {
     onComplete: () => {
       els.root.hidden = true;
       document.body.classList.remove('locked');
+      window.dispatchEvent(new Event('tryon:close'));
       history.replaceState(null, '', location.pathname);
     },
   });

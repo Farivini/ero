@@ -60,11 +60,29 @@ export class Stage {
     this.onResize?.(w, h);
   }
 
+  /** Se os quadros ficam lentos, baixa a resolução aos poucos (e o bloom, se houver). */
+  adapt(raw) {
+    if (raw > 0.25) return; // aba voltou do fundo
+    this._avg = this._avg == null ? raw : this._avg * 0.95 + raw * 0.05;
+    this._t = (this._t || 0) + raw;
+    if (this._t < 1.5) return;
+    this._t = 0;
+    const pr = this.renderer.getPixelRatio();
+    if (this._avg > 0.024 && pr > 1) {
+      this.renderer.setPixelRatio(Math.max(1, pr - 0.25));
+      this.resize();
+    } else if (this._avg > 0.03 && this.bloom?.enabled) {
+      this.bloom.enabled = false;
+    }
+  }
+
   _tick() {
     requestAnimationFrame(this._tick);
     this.timer.update();
-    const dt = Math.min(this.timer.getDelta(), 0.05);
+    const raw = this.timer.getDelta();
+    const dt = Math.min(raw, 0.05);
     if (!this.visible || !this.active || document.hidden) return;
+    this.adapt(raw);
     this.update?.(dt);
     if (this.composer) this.composer.render(dt);
     else this.renderer.render(this.scene, this.camera);

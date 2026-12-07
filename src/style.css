@@ -520,3 +520,25 @@ body.over-cloth #cursor { width: 64px !important; height: 64px !important; margi
 body.over-cloth #cursor .cursor-label { opacity: 1 !important; color: #fbf5ec; }
 body.over-cloth #cursor .cursor-label::after { content: 'arraste o tecido'; }
 body.dragging-cloth, body.dragging-cloth * { cursor: grabbing !important; user-select: none !important; }
+
+
+/* ---------- rodada 3: polimento ---------- */
+#intro { background: rgba(18,13,9,1); }
+.intro-line { width: min(220px, 40vw); height: 1px; margin: 1.3rem auto 0; background: linear-gradient(90deg, transparent, rgba(244,230,214,.85), transparent); transform: scaleX(0); }
+.intro-sub { margin-top: 1rem; }
+.meter-fill { height: 100% !important; transform-origin: 50% 100%; transform: scaleY(0); }
+.topbar { transition: background .5s, backdrop-filter .5s, transform .7s var(--ease), color .4s; }
+.topbar.hide { transform: translateY(-110%); }
+.hero-title .hword { display: inline-block; will-change: transform; }
+.hero-copy .kicker { will-change: clip-path; }
+.luz-captions p { will-change: transform, opacity, filter; }
+/* bordas macias entre a sala 3D e as seções de papel */
+.scene-manifesto::before { content: ''; position: absolute; left: 0; right: 0; top: -22vh; height: 22vh; background: linear-gradient(to bottom, rgba(242,236,225,0), var(--linen)); pointer-events: none; }
+.scene-pregas { position: relative; }
+.scene-pregas::after { content: ''; position: absolute; left: 0; right: 0; bottom: -22vh; height: 22vh; background: linear-gradient(to top, rgba(242,236,225,0), var(--linen)); pointer-events: none; z-index: 2; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+.luz-meter, .topbar { transition: opacity 1.2s var(--ease), transform .7s var(--ease), background .5s, color .4s; }
+body.intro .topbar, body.intro .luz-meter { opacity: 0; pointer-events: none; }

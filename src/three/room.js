@@ -23,7 +23,7 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 export class Room extends Stage {
   constructor(host) {
     super(host, { exposure: 0.95 });
-    this.state = { open: 0, intro: 0, push: 0, mood: 0, lamp: 1 };
+    this.state = { open: 0, intro: 0, push: 0, mood: 0, lamp: 1, fade: 1, drift: 0 };
     const mobile = isMobile();
     this.renderer.shadowMap.autoUpdate = true;
     this.roomEnvironment(0.25);
@@ -38,8 +38,9 @@ export class Room extends Stage {
       this.skies[name] = tex;
       if (name === 'day' && !this.scene.background) this.scene.background = tex;
     };
-    loadSky('day', import('@pmndrs/assets/hdri/park.exr'));
-    loadSky('dusk', import('@pmndrs/assets/hdri/sunset.exr'));
+    const skies = Promise.all([loadSky('day', import('@pmndrs/assets/hdri/park.exr')), loadSky('dusk', import('@pmndrs/assets/hdri/sunset.exr'))]);
+    // pronto = céus carregados e shaders compilados (sem tranco na abertura)
+    this.ready = skies.then(() => (this.renderer.compileAsync ? this.renderer.compileAsync(this.scene, this.camera) : null)).catch(() => null);
     this.scene.background = new THREE.Color('#dfe6ea');
     this.scene.backgroundIntensity = 1.4;
     this.scene.backgroundRotation.set(0, Math.PI * 0.85, 0);
@@ -429,7 +430,7 @@ export class Room extends Stage {
     this.shadeMat.emissiveIntensity = 0.15 + lamp * 1.6;
     this.curtain.setGlow(mood > 0.5 ? 0.8 : 1.1);
     this.curtain.material.userData.uniforms.uLightDir.value.copy(this.sun.target.position).sub(this.sun.position).normalize();
-    this.renderer.toneMappingExposure = lerp(0.8, 0.9, amount) * lerp(1, 0.95, mood);
+    this.renderer.toneMappingExposure = lerp(0.8, 0.9, amount) * lerp(1, 0.95, mood) * Math.max(0.0001, st.fade);
     this.updateShaft(gx0, gx1, lit * lerp(1, 0.75, mood));
     this.dustMat.uniforms.uT.value += dt;
 
@@ -439,21 +440,28 @@ export class Room extends Stage {
     this.scene.backgroundIntensity = lerp(0.7, 0.75, mood);
     this.scene.backgroundRotation.y = mood > 0.5 ? Math.PI * 1.15 : Math.PI * 0.85;
 
-    // câmera: abertura de perto da cortina -> recua para a sala; no convite, chega perto da janela
+    // câmera: abertura colada no tecido -> recua em arco; scroll empurra devagar com deriva lateral
     const mobile = this.width < 720;
+    const intro = ease(st.intro);
+    const near = new THREE.Vector3(0.05, 1.5, -0.75);
     const far = new THREE.Vector3(mobile ? -0.2 : 0.6, 1.4, mobile ? 6.6 : 5.8);
-    const farLook = new THREE.Vector3(mobile ? 0 : -0.2, 1.3, -3);
-    const pushed = new THREE.Vector3(mobile ? -0.2 : 0.1, 1.38, mobile ? 5.8 : 4.9);
-    const near = new THREE.Vector3(0, 1.48, -0.6);
+    const pushed = new THREE.Vector3(mobile ? -0.25 : -0.15, 1.36, mobile ? 5.6 : 4.7);
     const dusk = new THREE.Vector3(0.0, 1.45, mobile ? 3.4 : 2.3);
-    const intro = st.intro;
-    const pos = near.clone().lerp(far, ease(intro)).lerp(pushed, st.push * intro);
-    const look = new THREE.Vector3(0, 1.5, -3).lerp(farLook, ease(intro));
+    const pos = near.clone().lerp(far, intro);
+    pos.y += Math.sin(intro * Math.PI) * 0.18; // arco
+    pos.lerp(pushed, st.push * intro);
+    pos.x += Math.sin(st.push * Math.PI) * (mobile ? 0.1 : 0.22);
+    const look = new THREE.Vector3(0, 1.52, -3).lerp(new THREE.Vector3(mobile ? 0 : -0.2, 1.3, -3), intro);
+    look.x += st.push * 0.25;
     pos.lerp(dusk, mood);
     look.lerp(new THREE.Vector3(0, 1.45, -3), mood);
+    // pequena respiração da câmera
+    const tt = this.curtain.time;
+    pos.x += Math.sin(tt * 0.21) * 0.025;
+    pos.y += Math.sin(tt * 0.17 + 1) * 0.015;
     this.camera.position.copy(pos);
     this.camera.lookAt(look);
-    this.camera.fov = mobile ? 54 : 42;
+    this.camera.fov = (mobile ? 54 : 42) - (1 - intro) * (mobile ? 12 : 10);
     this.camera.updateProjectionMatrix();
     this.light = amount;
   }

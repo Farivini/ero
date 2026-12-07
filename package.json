@@ -12,6 +12,7 @@
   "dependencies": {
     "@pmndrs/assets": "^1.7.0",
     "animejs": "5.0.0",
+    "lenis": "^1.3.30",
     "three": "^0.187.0",
     "vite": "^8.0.0"
   }

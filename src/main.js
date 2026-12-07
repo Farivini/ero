@@ -4,11 +4,37 @@ import { FABRICS, byId, fabricTexture } from './fabrics.js';
 import { openTryOn } from './tryon.js';
 import { Room } from './three/room.js';
 import { Drape } from './three/drape.js';
+import Lenis from 'lenis';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+/* ============================================================
+   Scroll macio (desktop). No toque fica o scroll nativo.
+   ============================================================ */
+const lenis = reduced ? null : new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
+if (lenis) {
+  (function raf(t) {
+    lenis.raf(t);
+    requestAnimationFrame(raf);
+  })(performance.now());
+}
+window.addEventListener('tryon:open', () => lenis?.stop());
+window.addEventListener('tryon:close', () => lenis?.start());
+const lockScroll = (on) => {
+  document.body.classList.toggle('locked', on);
+  if (lenis) on ? lenis.stop() : lenis.start();
+};
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || !lenis) return;
+  const t = document.querySelector(a.getAttribute('href'));
+  if (!t) return;
+  e.preventDefault();
+  lenis.scrollTo(t, { duration: 1.6, easing: (x) => 1 - Math.pow(1 - x, 4) });
+});
 
 /* ============================================================
    A sala em 3D (fixa atrás da página)
@@ -21,24 +47,29 @@ const meterFill = $('#meter-fill');
 const meterNum = $('#meter-num');
 const meter = $('.luz-meter');
 const caps = $$('.luz-captions p');
-let capIndex = -1;
+let shownLight = 0.08;
+const capWin = [[0.1, 0.36], [0.36, 0.64], [0.64, 1.2]];
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
 function syncLuzUi() {
   const amount = room.light ?? 0.08;
-  meterFill.style.height = `${Math.round(amount * 100)}%`;
-  meterNum.textContent = Math.round(amount * 100);
+  shownLight += (amount - shownLight) * 0.12;
+  meterFill.style.transform = `scaleY(${shownLight.toFixed(4)})`;
+  meterNum.textContent = Math.round(shownLight * 100);
   const lightBg = amount > 0.62;
   meter.classList.toggle('lit', lightBg);
   document.body.classList.toggle('room-dark', !lightBg);
-  const ci = RS.open < 0.24 ? -1 : amount < 0.3 ? 0 : amount < 0.75 ? 1 : 2;
-  if (ci !== capIndex) {
-    const prev = caps[capIndex];
-    capIndex = ci;
-    if (prev) animate(prev, { opacity: 0, translateY: -14, duration: 500, ease: 'outQuad' });
-    const next = caps[ci];
-    if (next) animate(next, { opacity: [0, 1], translateY: [18, 0], duration: 900, ease: 'outExpo' });
-  }
-  caps.forEach((c) => {
+  // cada legenda entra e sai conforme a posição do scroll (vai e volta sem cortes)
+  const p = luz.p;
+  caps.forEach((c, i) => {
+    const [a0, a1] = capWin[i];
+    const w = a1 - a0;
+    const tIn = clamp01((p - a0) / (w * 0.3));
+    const tOut = i === caps.length - 1 ? 0 : clamp01((p - (a1 - w * 0.25)) / (w * 0.25));
+    const v = easeOut(tIn) * (1 - tOut);
+    c.style.opacity = v.toFixed(3);
+    c.style.transform = `translate3d(0, ${((1 - tIn) * 22 - tOut * 18).toFixed(1)}px, 0)`;
+    c.style.filter = v < 0.99 ? `blur(${((1 - v) * 6).toFixed(2)}px)` : 'none';
     c.style.color = lightBg ? '#2b2926' : '#f6eee2';
     c.classList.toggle('on-dark', !lightBg);
   });
@@ -125,37 +156,47 @@ function syncLuzUi() {
    Cena 1 · Abertura: a câmera começa colada no tecido e recua
    ============================================================ */
 const intro = $('#intro');
-const heroSplit = splitText('#hero-title', { chars: { class: 'char' } });
-utils.set(heroSplit.chars, { opacity: 0, translateY: '0.6em' });
+const heroSplit = splitText('#hero-title', { words: { wrap: 'clip', class: 'hword' } });
+utils.set(heroSplit.words, { translateY: '110%' });
 utils.set('.hero-copy .kicker, .hero-lede, #scroll-hint', { opacity: 0 });
 
 function revealHero(delay = 0) {
   const tl = createTimeline({ delay });
-  tl.add(heroSplit.chars, { opacity: [0, 1], translateY: ['0.6em', 0], rotate: [stagger([-6, 6]), 0], duration: 1400, delay: stagger(38), ease: 'outExpo' })
-    .add('.hero-copy .kicker', { opacity: [0, 1], translateX: [-20, 0], duration: 900, ease: 'outExpo' }, '<<+=200')
-    .add('.hero-lede', { opacity: [0, 0.9], translateY: [12, 0], duration: 900, ease: 'outExpo' }, '<<+=300')
-    .add('#scroll-hint', { opacity: [0, 1], duration: 800 }, '<<+=400');
+  tl.add('.hero-copy .kicker', { opacity: [0, 1], clipPath: ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'], duration: 1100, ease: 'inOutQuart' })
+    .add(heroSplit.words, { translateY: ['110%', '0%'], duration: 1500, delay: stagger(90), ease: 'outExpo' }, '<<+=250')
+    .add('.hero-lede', { opacity: [0, 0.9], translateY: [14, 0], filter: ['blur(6px)', 'blur(0px)'], duration: 1100, ease: 'outExpo' }, '<<+=500')
+    .add('#scroll-hint', { opacity: [0, 1], duration: 900, ease: 'outQuad' }, '<<+=500');
   return tl;
 }
 
-function runIntro() {
-  document.body.classList.add('locked');
+async function runIntro() {
+  lockScroll(true);
+  document.body.classList.add('intro');
   const logo = splitText('.intro-logo', { chars: { class: 'char' } });
-  utils.set(logo.chars, { opacity: 0, translateY: '40%' });
+  utils.set(logo.chars, { opacity: 0, translateY: '35%' });
   utils.set('.intro-sub', { opacity: 0 });
   RS.intro = 0;
   RS.open = 0;
+  RS.fade = 0;
+  // espera o céu e os shaders, para a primeira imagem já sair redonda
+  await Promise.race([room.ready, new Promise((r) => setTimeout(r, 3500))]);
   const tl = createTimeline({ defaults: { ease: 'outExpo' } });
-  tl.add(logo.chars, { opacity: [0, 1], translateY: ['40%', '0%'], filter: ['blur(12px)', 'blur(0px)'], duration: 1200, delay: stagger(90) }, 250)
-    .add('.intro-sub', { opacity: [0, 0.9], letterSpacing: ['0.8em', '0.4em'], duration: 1300 }, 650)
-    .add('.intro-mark', { opacity: 0, translateY: -30, filter: 'blur(8px)', duration: 700, ease: 'inQuad' }, 2100)
-    .add(RS, { open: 0.2, duration: 2600, ease: 'inOutQuart' }, 2200)
-    .add(RS, { intro: 1, duration: 3400, ease: 'inOutSine' }, 2300)
-    .call(() => revealHero(), 4300)
+  tl.add('#intro', { backgroundColor: ['rgba(18,13,9,1)', 'rgba(18,13,9,0)'], duration: 2600, ease: 'inOutSine' }, 0)
+    .add(RS, { fade: 1, duration: 2800, ease: 'inOutSine' }, 0)
+    .add(logo.chars, { opacity: [0, 1], translateY: ['35%', '0%'], filter: ['blur(14px)', 'blur(0px)'], duration: 1600, delay: stagger(110) }, 450)
+    .add('.intro-line', { scaleX: [0, 1], duration: 1200, ease: 'inOutQuart' }, 1000)
+    .add('.intro-sub', { opacity: [0, 0.9], letterSpacing: ['0.7em', '0.42em'], duration: 1500 }, 1150)
+    .add('.intro-mark', { opacity: 0, translateY: -24, filter: 'blur(10px)', duration: 900, ease: 'inQuad' }, 2800)
+    .add(RS, { open: 0.2, duration: 2400, ease: 'inOutQuart' }, 3000)
+    .add(RS, { intro: 1, duration: 3800, ease: 'inOutSine' }, 3150)
+    .call(() => {
+      document.body.classList.remove('intro');
+      revealHero();
+    }, 5300)
     .call(() => {
       intro.classList.add('done');
-      document.body.classList.remove('locked');
-    }, 5200);
+      lockScroll(false);
+    }, 6100);
   return tl;
 }
 
@@ -163,7 +204,8 @@ if (reduced || location.hash) {
   intro.classList.add('done');
   RS.intro = 1;
   RS.open = 0.2;
-  utils.set(heroSplit.chars, { opacity: 1, translateY: 0 });
+  RS.fade = 1;
+  utils.set(heroSplit.words, { translateY: '0%' });
   utils.set('.hero-copy .kicker, .hero-lede, #scroll-hint', { opacity: 1 });
 } else {
   runIntro();
@@ -209,7 +251,16 @@ animate(manifesto.words, {
    Cena 4 · Tecidos: vitrine 3D
    ============================================================ */
 let current = FABRICS[0];
-const drape = new Drape($('#drape'), { fabric: current, mode: 'swatch' });
+let drape = null;
+const whenNear = (el, fn) => {
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    fn();
+  }, { rootMargin: '900px 0px' });
+  io.observe(el);
+};
+whenNear($('#drape'), () => (drape = new Drape($('#drape'), { fabric: current, mode: 'swatch' })));
 const list = $('#fabric-list');
 const lightLabel = (f) => (f.opacity >= 0.99 ? 'Escuro total' : f.opacity > 0.9 ? 'Pouca luz' : f.opacity > 0.6 ? 'Luz filtrada' : 'Translúcido');
 FABRICS.forEach((f) => {
@@ -222,13 +273,14 @@ function selectFabric(f, instant = false) {
   if (f === current && !instant) return;
   current = f;
   $$('#fabric-list button').forEach((b) => b.classList.toggle('on', b.dataset.id === f.id));
-  if (!instant) drape.swapFabric(f);
+  if (!instant && drape) drape.swapFabric(f);
+  else if (drape) drape.curtain.setFabric(f);
   const info = { 'di-comp': f.composition, 'di-use': f.use, 'di-light': lightLabel(f) };
   Object.entries(info).forEach(([id, txt]) => ($(`#${id}`).textContent = txt));
   animate('#drape-info span:not(.di-label)', { opacity: [0, 1], translateY: [8, 0], delay: stagger(60), duration: 700, ease: 'outExpo' });
 }
 selectFabric(current, true);
-$('#drape-cta').addEventListener('click', () => openTryOn({ fabricId: current.id }));
+$('#drape-cta').addEventListener('click', (e) => openTryOn({ fabricId: current.id, from: e }));
 
 $$('.split-title').forEach((el) => {
   el.innerHTML = el.textContent
@@ -283,8 +335,9 @@ const names = {
   americana: ['Prega americana', 'Pregas costuradas em trio, clássica e estruturada.'],
   franzida: ['Franzida', 'Volume solto, romântico, para tecidos leves.'],
 };
-const pregas3d = new Drape($('#pregas-3d'), { fabric: byId('linho-oliva'), mode: 'pleats', pleat: 'wave' });
 let pregaIdx = 0;
+let pregas3d = null;
+whenNear($('#pregas-3d'), () => (pregas3d = new Drape($('#pregas-3d'), { fabric: byId('linho-oliva'), mode: 'pleats', pleat: order[pregaIdx] })));
 const pregaState = { p: 0 };
 animate(createDrawable('#rail'), { draw: ['0 0', '0 1'], duration: 1400, ease: 'inOutQuart', autoplay: onScroll({ target: '#pregas', enter: '60% start' }) });
 animate(pleatPath, { opacity: [0, 1], duration: 1200, autoplay: onScroll({ target: '#pregas', enter: '50% start' }) });
@@ -303,7 +356,7 @@ animate(pregaState, {
       pregaIdx = idx;
       const key = order[idx];
       $$('#pregas-steps li').forEach((li, i) => li.classList.toggle('on', i === idx));
-      pregas3d.setPleat(key);
+      pregas3d?.setPleat(key);
       animate('#pregas-name, #pregas-note', {
         opacity: [{ to: 0, duration: 220 }, { to: 1, duration: 600 }],
         translateY: [{ to: -12, duration: 220 }, { from: 14, to: 0, duration: 600 }],
@@ -351,8 +404,13 @@ animate(convite, {
 const topbar = $('.topbar');
 const luzEl = $('#luz');
 const convEl = $('#convite');
+let lastScrollY = 0;
 function onScrollUi() {
   const y = window.scrollY;
+  const goingDown = y > lastScrollY + 2, goingUp = y < lastScrollY - 2;
+  if (goingDown && y > innerHeight * 0.6) topbar.classList.add('hide');
+  else if (goingUp || y < 80) topbar.classList.remove('hide');
+  lastScrollY = y;
   const vh = innerHeight;
   const luzEnd = luzEl.offsetTop + luzEl.offsetHeight - vh;
   const inLuz = y < luzEl.offsetTop + luzEl.offsetHeight;
@@ -369,7 +427,7 @@ onScrollUi();
   requestAnimationFrame(uiLoop);
 })();
 
-$$('[data-open-tryon]').forEach((b) => b.addEventListener('click', () => openTryOn({})));
+$$('[data-open-tryon]').forEach((b) => b.addEventListener('click', (e) => openTryOn({ from: e })));
 
 const cursor = $('#cursor');
 if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
