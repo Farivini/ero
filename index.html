@@ -75,15 +75,18 @@
 
       <!-- Cena 4 · Tecidos -->
       <section id="tecidos" class="scene-tecidos">
-        <header class="section-head">
-          <p class="kicker">Coleção</p>
-          <h2 class="split-title">Tecidos que pedem para ser tocados</h2>
-          <p class="section-lede">Escolha um tecido e passe o cursor (ou o dedo) sobre ele: o pano responde.</p>
-        </header>
+        <div class="drape" id="drape" aria-hidden="true"></div>
         <div class="vitrine">
-          <ol class="fabric-list" id="fabric-list"></ol>
-          <div class="drape-wrap">
-            <div class="drape" id="drape"></div>
+          <div class="vitrine-copy">
+            <header class="section-head">
+              <p class="kicker">Coleção</p>
+              <h2 class="split-title">Tecidos que pedem para ser tocados</h2>
+              <p class="section-lede">Escolha um tecido e passe o cursor (ou o dedo) sobre ele: o pano responde.</p>
+            </header>
+            <ol class="fabric-list" id="fabric-list"></ol>
+          </div>
+          <div class="drape-slot" id="drape-slot"></div>
+          <div class="vitrine-foot">
             <div class="drape-info" id="drape-info">
               <div><span class="di-label">Composição</span><span id="di-comp"></span></div>
               <div><span class="di-label">Indicado para</span><span id="di-use"></span></div>
@@ -97,6 +100,7 @@
       <!-- Cena 5 · Pregas -->
       <section id="pregas" class="scene-pregas">
         <div class="sticky">
+          <div class="pregas-3d" id="pregas-3d" aria-hidden="true"></div>
           <div class="pregas-inner">
             <div class="pregas-copy">
               <p class="kicker">Modelos de prega</p>
@@ -107,10 +111,9 @@
                 <li>Prega americana</li>
                 <li>Franzida</li>
               </ol>
-            </div>
-            <div class="pregas-art">
+              <div class="pregas-legend">
               <p class="pregas-caption">vista de cima do trilho</p>
-              <svg viewBox="0 0 800 260" class="pregas-svg" aria-hidden="true">
+              <svg viewBox="0 12 800 128" class="pregas-svg" aria-hidden="true">
                 <path id="rail" d="M40 70 H760" class="rail" />
                 <circle cx="40" cy="70" r="7" class="finial" />
                 <circle cx="760" cy="70" r="7" class="finial" />
@@ -119,8 +122,9 @@
                 <path id="pleat-americana" d="" style="display:none" />
                 <path id="pleat-franzida" d="" style="display:none" />
               </svg>
-              <div class="pregas-3d" id="pregas-3d"></div>
+              </div>
             </div>
+            <div class="pregas-slot" id="pregas-slot"></div>
           </div>
         </div>
       </section>
