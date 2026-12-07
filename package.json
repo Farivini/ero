@@ -1,0 +1,18 @@
+{
+  "name": "ero-a-luz-sob-medida",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "vite preview --host 0.0.0.0 --port ${PORT:-4173}"
+  },
+  "dependencies": {
+    "animejs": "5.0.0"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0"
+  }
+}

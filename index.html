@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Erô · A luz sob medida (protótipo conceitual)</title>
+    <meta name="description" content="Protótipo conceitual de site para cortinas sob medida: a luz que entra na sua sala, do jeito que você escolher." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#f2ece1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a8643f'/%3E%3Ctext x='32' y='44' font-family='Georgia' font-size='34' text-anchor='middle' fill='%23f2ece1'%3E%C3%A9%3C/text%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <!-- Cena 1 · Abertura: a cortina de palco -->
+    <div id="intro" aria-hidden="true">
+      <div class="intro-curtain"></div>
+      <div class="intro-mark">
+        <div class="intro-logo">Erô</div>
+        <div class="intro-sub">cortinas sob medida · Curitiba</div>
+      </div>
+    </div>
+
+    <div id="cursor" aria-hidden="true"><span class="cursor-swatch"></span><span class="cursor-label"></span></div>
+
+    <header class="topbar">
+      <a href="#top" class="brand"><span class="brand-mark">Erô</span><span class="brand-sep"></span><span class="brand-line">A luz sob medida</span></a>
+      <nav>
+        <a href="#tecidos">Tecidos</a>
+        <a href="#pregas">Pregas</a>
+        <button class="btn btn-small" data-open-tryon>Ver na minha janela</button>
+      </nav>
+    </header>
+
+    <main id="top">
+      <!-- Cena 2 · A luz -->
+      <section id="luz" class="scene-luz">
+        <div class="sticky">
+          <div class="room" id="room">
+            <div class="wall"></div>
+            <div class="floor"><div class="floor-planks"></div></div>
+            <div class="window" id="room-window">
+              <div class="sky"><div class="sun"></div><div class="trees"></div></div>
+              <div class="mullions"><i></i><i></i><i></i></div>
+              <div class="glass"></div>
+            </div>
+            <div class="wall-glow"></div>
+            <div class="shaft" id="shaft"></div>
+            <div class="floor-light" id="floor-light"><div class="pleat-shadows"></div></div>
+            <div class="room-curtain" id="room-curtain"></div>
+            <div class="dust" id="dust"></div>
+            <div class="furniture">
+              <div class="sofa"><i class="back"></i><i class="seat"></i><i class="arm l"></i><i class="arm r"></i><i class="pillow"></i></div>
+              <div class="lamp"><i class="shade"></i><i class="stem"></i></div>
+              <div class="plant"><i></i><i></i><i></i><i></i><i class="pot"></i></div>
+            </div>
+            <div class="room-shade" id="room-shade"></div>
+          </div>
+
+          <div class="hero-copy">
+            <p class="kicker">Cortinas, persianas e motorização sob medida</p>
+            <h1 class="hero-title" id="hero-title">A luz<br /><em>sob medida.</em></h1>
+            <p class="hero-lede">Role a página devagar. Você decide quanta luz entra.</p>
+          </div>
+
+          <div class="luz-captions">
+            <p data-cap="0"><span>Fechada,</span> a sala descansa.</p>
+            <p data-cap="1"><span>Um palmo,</span> e a manhã entra.</p>
+            <p data-cap="2"><span>Aberta,</span> a casa inteira acontece.</p>
+          </div>
+
+          <div class="luz-meter" aria-hidden="true">
+            <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
+            <div class="meter-value"><span id="meter-num">0</span>%<small>de luz</small></div>
+          </div>
+
+          <div class="scroll-hint" id="scroll-hint"><span>role</span><i></i></div>
+        </div>
+      </section>
+
+      <!-- Cena 3 · Manifesto -->
+      <section class="scene-manifesto">
+        <p class="manifesto" id="manifesto">
+          Uma cortina não cobre a janela. Ela decide como a sua casa acorda, onde a tarde pousa e quanto do mundo fica do lado de fora. Por isso a gente mede, costura e instala cada uma como se fosse a única.
+        </p>
+        <div class="manifesto-sign">Confecção própria em Curitiba</div>
+      </section>
+
+      <!-- Cena 4 · Tecidos -->
+      <section id="tecidos" class="scene-tecidos">
+        <header class="section-head">
+          <p class="kicker">Coleção</p>
+          <h2 class="split-title">Tecidos que pedem para ser tocados</h2>
+          <p class="section-lede">Passe o cursor (ou o dedo) e sinta a trama. Toque num tecido para ver na sua janela.</p>
+        </header>
+        <div class="swatch-grid" id="swatch-grid"></div>
+      </section>
+
+      <!-- Cena 5 · Pregas -->
+      <section id="pregas" class="scene-pregas">
+        <div class="sticky">
+          <div class="pregas-inner">
+            <div class="pregas-copy">
+              <p class="kicker">Modelos de prega</p>
+              <h2 class="pregas-name" id="pregas-name">Wave</h2>
+              <p class="pregas-note" id="pregas-note">Ondas contínuas e regulares.</p>
+              <ol class="pregas-steps" id="pregas-steps">
+                <li class="on">Wave</li>
+                <li>Prega americana</li>
+                <li>Franzida</li>
+              </ol>
+            </div>
+            <div class="pregas-art">
+              <p class="pregas-caption">vista de cima do trilho</p>
+              <svg viewBox="0 0 800 260" class="pregas-svg" aria-hidden="true">
+                <path id="rail" d="M40 70 H760" class="rail" />
+                <circle cx="40" cy="70" r="7" class="finial" />
+                <circle cx="760" cy="70" r="7" class="finial" />
+                <path id="pleat-path" class="pleat-line" d="" />
+                <path id="pleat-wave" d="" style="display:none" />
+                <path id="pleat-americana" d="" style="display:none" />
+                <path id="pleat-franzida" d="" style="display:none" />
+              </svg>
+              <div class="pregas-front" id="pregas-front"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cena 8 · Convite -->
+      <section id="convite" class="scene-convite">
+        <div class="sticky">
+          <div class="convite-stage">
+            <div class="convite-window">
+              <div class="sky sky-dusk"><div class="sun"></div><div class="trees"></div></div>
+              <div class="mullions"><i></i><i></i><i></i></div>
+              <div class="glass"></div>
+            </div>
+            <div class="convite-curtain" id="convite-curtain"></div>
+            <div class="convite-copy" id="convite-copy">
+              <p class="kicker">Antes de chamar o consultor</p>
+              <h2>E na <em>sua</em> janela?</h2>
+              <p>Tire uma foto, ajuste os cantos e veja o tecido no lugar. O resumo vai pronto para o WhatsApp.</p>
+              <button class="btn btn-large" data-open-tryon>Ver na minha janela</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-brand">Erô</div>
+        <p>Protótipo conceitual feito para apresentação. Imagens, tecidos e textos são ilustrativos e gerados no próprio navegador.</p>
+        <p class="footer-small">Medidas da prova virtual são estimativas. A medida oficial é a da visita técnica.</p>
+      </footer>
+    </main>
+
+    <!-- Prova virtual -->
+    <div id="tryon" class="tryon" hidden>
+      <div class="tryon-top">
+        <div class="tryon-title"><span class="brand-mark">Erô</span> Ver na minha janela</div>
+        <ol class="tryon-steps" id="tryon-steps">
+          <li data-step="1" class="on">Foto</li>
+          <li data-step="2">Cantos</li>
+          <li data-step="3">Tecido</li>
+          <li data-step="4">Enviar</li>
+        </ol>
+        <button class="tryon-close" id="tryon-close" aria-label="Fechar">×</button>
+      </div>
+
+      <div class="tryon-body">
+        <div class="tryon-stage" id="tryon-stage">
+          <div class="tryon-photo-wrap" id="photo-wrap">
+            <img id="tryon-photo" alt="Foto da janela" />
+            <div class="tryon-dim" id="tryon-dim"></div>
+            <div class="tryon-curtain-host" id="tryon-curtain-host"><div id="tryon-curtain"></div></div>
+            <svg class="tryon-quad" id="tryon-quad"><polygon id="quad-poly" /></svg>
+            <button class="handle" data-h="0" aria-label="Canto superior esquerdo"></button>
+            <button class="handle" data-h="1" aria-label="Canto superior direito"></button>
+            <button class="handle" data-h="2" aria-label="Canto inferior direito"></button>
+            <button class="handle" data-h="3" aria-label="Canto inferior esquerdo"></button>
+          </div>
+          <div class="tryon-empty" id="tryon-empty">
+            <div class="empty-icon"></div>
+            <h3>Comece pela foto da sua janela</h3>
+            <p>De frente, com a janela inteira no quadro. A foto fica só no seu aparelho.</p>
+            <label class="btn btn-large">
+              Tirar ou escolher foto
+              <input type="file" accept="image/*" id="photo-input" hidden />
+            </label>
+            <button class="btn-link" id="use-sample">Usar uma janela de exemplo</button>
+          </div>
+        </div>
+
+        <aside class="tryon-panel" id="tryon-panel">
+          <div class="panel-step" data-panel="2">
+            <h3>Marque onde a cortina vai</h3>
+            <p>Arraste os quatro pontos até as bordas do trilho e do chão. Pode ir além da janela, como uma cortina de verdade.</p>
+            <button class="btn" data-goto="3">Pronto, escolher tecido</button>
+          </div>
+          <div class="panel-step" data-panel="3">
+            <h3>Tecido</h3>
+            <div class="mini-swatches" id="mini-swatches"></div>
+            <h3>Prega</h3>
+            <div class="chips" id="pleat-chips"></div>
+            <label class="slider">
+              <span>Abertura <b id="open-val">35%</b></span>
+              <input type="range" id="open-range" min="0" max="100" value="35" />
+            </label>
+            <label class="field">
+              <span>Largura do vão (opcional)</span>
+              <input type="text" inputmode="decimal" id="width-input" placeholder="ex.: 2,40 m" />
+            </label>
+            <div class="row">
+              <button class="btn-ghost" data-goto="2">Ajustar cantos</button>
+              <button class="btn" data-goto="4">Ver resumo</button>
+            </div>
+          </div>
+          <div class="panel-step" data-panel="4">
+            <h3>Seu pedido de orçamento</h3>
+            <dl class="summary" id="summary"></dl>
+            <p class="fine">Esta é uma demonstração. O botão abre o WhatsApp com a mensagem pronta para você escolher o contato.</p>
+            <a class="btn btn-large btn-wa" id="wa-link" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+            <button class="btn-ghost" data-goto="3">Voltar</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="ripple" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence id="ripple-turb" type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="2" seed="3" result="n" />
+        <feDisplacementMap id="ripple-map" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="grain-f"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" /><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0" /></filter>
+    </svg>
+    <div class="grain" aria-hidden="true"><svg width="100%" height="100%"><rect width="100%" height="100%" filter="url(#grain-f)" /></svg></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
