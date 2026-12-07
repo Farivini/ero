@@ -16,9 +16,12 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a8643f'/%3E%3Ctext x='32' y='44' font-family='Georgia' font-size='34' text-anchor='middle' fill='%23f2ece1'%3E%C3%A9%3C/text%3E%3C/svg%3E" />
   </head>
   <body>
-    <!-- Cena 1 · Abertura: a cortina de palco -->
+    <!-- A sala em 3D fica fixa atrás da página -->
+    <div id="bg3d" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- Cena 1 · Abertura -->
     <div id="intro" aria-hidden="true">
-      <div class="intro-curtain"></div>
       <div class="intro-mark">
         <div class="intro-logo">Erô</div>
         <div class="intro-sub">cortinas sob medida · Curitiba</div>
@@ -40,27 +43,6 @@
       <!-- Cena 2 · A luz -->
       <section id="luz" class="scene-luz">
         <div class="sticky">
-          <div class="room" id="room">
-            <div class="wall"></div>
-            <div class="floor"><div class="floor-planks"></div></div>
-            <div class="window" id="room-window">
-              <div class="sky"><div class="sun"></div><div class="trees"></div></div>
-              <div class="mullions"><i></i><i></i><i></i></div>
-              <div class="glass"></div>
-            </div>
-            <div class="wall-glow"></div>
-            <div class="shaft" id="shaft"></div>
-            <div class="floor-light" id="floor-light"><div class="pleat-shadows"></div></div>
-            <div class="room-curtain" id="room-curtain"></div>
-            <div class="dust" id="dust"></div>
-            <div class="furniture">
-              <div class="sofa"><i class="back"></i><i class="seat"></i><i class="arm l"></i><i class="arm r"></i><i class="pillow"></i></div>
-              <div class="lamp"><i class="shade"></i><i class="stem"></i></div>
-              <div class="plant"><i></i><i></i><i></i><i></i><i class="pot"></i></div>
-            </div>
-            <div class="room-shade" id="room-shade"></div>
-          </div>
-
           <div class="hero-copy">
             <p class="kicker">Cortinas, persianas e motorização sob medida</p>
             <h1 class="hero-title" id="hero-title">A luz<br /><em>sob medida.</em></h1>
@@ -95,9 +77,20 @@
         <header class="section-head">
           <p class="kicker">Coleção</p>
           <h2 class="split-title">Tecidos que pedem para ser tocados</h2>
-          <p class="section-lede">Passe o cursor (ou o dedo) e sinta a trama. Toque num tecido para ver na sua janela.</p>
+          <p class="section-lede">Escolha um tecido e passe o cursor (ou o dedo) sobre ele: o pano responde.</p>
         </header>
-        <div class="swatch-grid" id="swatch-grid"></div>
+        <div class="vitrine">
+          <ol class="fabric-list" id="fabric-list"></ol>
+          <div class="drape-wrap">
+            <div class="drape" id="drape"></div>
+            <div class="drape-info" id="drape-info">
+              <div><span class="di-label">Composição</span><span id="di-comp"></span></div>
+              <div><span class="di-label">Indicado para</span><span id="di-use"></span></div>
+              <div><span class="di-label">Luz</span><span id="di-light"></span></div>
+            </div>
+            <button class="btn drape-cta" id="drape-cta">Ver este tecido na minha janela</button>
+          </div>
+        </div>
       </section>
 
       <!-- Cena 5 · Pregas -->
@@ -125,7 +118,7 @@
                 <path id="pleat-americana" d="" style="display:none" />
                 <path id="pleat-franzida" d="" style="display:none" />
               </svg>
-              <div class="pregas-front" id="pregas-front"></div>
+              <div class="pregas-3d" id="pregas-3d"></div>
             </div>
           </div>
         </div>
@@ -135,12 +128,6 @@
       <section id="convite" class="scene-convite">
         <div class="sticky">
           <div class="convite-stage">
-            <div class="convite-window">
-              <div class="sky sky-dusk"><div class="sun"></div><div class="trees"></div></div>
-              <div class="mullions"><i></i><i></i><i></i></div>
-              <div class="glass"></div>
-            </div>
-            <div class="convite-curtain" id="convite-curtain"></div>
             <div class="convite-copy" id="convite-copy">
               <p class="kicker">Antes de chamar o consultor</p>
               <h2>E na <em>sua</em> janela?</h2>
@@ -154,6 +141,7 @@
       <footer class="footer">
         <div class="footer-brand">Erô</div>
         <p>Protótipo conceitual feito para apresentação. Imagens, tecidos e textos são ilustrativos e gerados no próprio navegador.</p>
+        <p class="footer-small">Céus de fundo: HDRIs CC0 do Poly Haven. </p>
         <p class="footer-small">Medidas da prova virtual são estimativas. A medida oficial é a da visita técnica.</p>
       </footer>
     </main>
